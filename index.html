@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Profile - Phùng Văn Đạt</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-accent: #00f2fe; 
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 20px;
+            box-sizing: border-box;
+        }
+
+        .avatar-box {
+            width: 100px; height: 100px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            padding: 3px;
+            background: white;
+        }
+
+        .avatar-box img {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        h1 { margin: 10px 0 5px; font-size: 22px; text-transform: uppercase; }
+        .job-title { font-size: 13px; margin-bottom: 20px; opacity: 0.9; color: var(--primary-accent); }
+
+        /* Form Section */
+        .chat-section { margin: 20px 0; text-align: left; display: flex; flex-direction: column; gap: 10px; }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            box-sizing: border-box;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, 0.5); }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 5px; }
+
+        .btn-action {
+            flex: 1;
+            padding: 12px;
+            border-radius: 30px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-tele { background: #0088cc; color: white; }
+        .btn-gift { background: white; color: #1e3c72; }
+        .btn-action:hover { transform: translateY(-2px); opacity: 0.9; }
+
+        /* Game Section */
+        .game-card {
+            width: 100%;
+            max-width: 380px;
+            margin-top: 20px;
+            padding: 15px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        #game-container { position: relative; width: 280px; height: 280px; margin: 10px auto; }
+        canvas { background: rgba(255, 255, 255, 0.03); border-radius: 10px; display: block; }
+        
+        #start-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            background: rgba(0,0,0,0.4); border-radius: 10px;
+        }
+
+        .btn-start {
+            padding: 10px 25px;
+            background: var(--primary-accent);
+            color: #1e3c72;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glass container">
+        <div class="avatar-box">
+            <img src="avatar.jpg" alt="Trần Minh Quang">
+        </div>
+        <h1>Trần Minh Quang</h1>
+        <div class="job-title">Designer - HOMI HULK</div>
+
+        <div class="chat-section">
+            <input type="text" id="senderName" placeholder="Tên của bạn...">
+            <textarea id="teleMsg" rows="2" placeholder="Lời nhắn gửi đến mình..."></textarea>
+            
+            <div class="btn-group">
+                <button class="btn-action btn-tele" onclick="sendTelegram()">
+                    <i class="fab fa-telegram-plane"></i> Gửi Tin
+                </button>
+                <button class="btn-action btn-gift" onclick="celebrate()">
+                    🎁 Tặng quà
+                </button>
+            </div>
+        </div>
+
+        <div class="social-icons" style="display: flex; justify-content: center; gap: 20px;">
+            <a href="https://www.facebook.com/tran.minh.quang.511685" target="_blank" style="color: white; font-size: 20px;"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://zalo.me/0886613997" target="_blank" style="color: white; font-size: 20px;"><i class="fas fa-comment"></i></a>
+        </div>
+    </div>
+
+    <div class="glass game-card">
+        <div style="font-size: 13px; opacity: 0.8;">Giải trí Snake Game</div>
+        <div id="game-container">
+            <canvas id="snakeGame" width="280" height="280"></canvas>
+            <div id="start-screen">
+                <button class="btn-start" onclick="startGame()">CHƠI NGAY</button>
+            </div>
+        </div>
+        <div style="font-weight: bold;">Điểm: <span id="score">0</span></div>
+    </div>
+
+    <script>
+        const TELE_TOKEN = "8798449333:AAHN1xeVHrleAwR2fktOGUPUxHEUgtLp4tw";
+        const TELE_ID = "6296900077";
+
+        async function sendTelegram() {
+            const name = document.getElementById('senderName').value;
+            const msg = document.getElementById('teleMsg').value;
+
+            if (!name || !msg) {
+                alert("Bạn nhập thiếu tên hoặc lời nhắn rồi kìa!");
+                return;
+            }
+
+            // Định dạng tin nhắn gửi về bot
+            const fullMessage = `👤 Người gửi: ${name}\n💬 Nội dung: ${msg}`;
+            const url = `https://api.telegram.org/bot${TELE_TOKEN}/sendMessage?chat_id=${TELE_ID}&text=${encodeURIComponent(fullMessage)}`;
+
+            try {
+                const response = await fetch(url);
+                if (response.ok) {
+                    alert("Đã gửi thành công! Cảm ơn " + name + " nhé.");
+                    document.getElementById('senderName').value = "";
+                    document.getElementById('teleMsg').value = "";
+                } else {
+                    alert("Có lỗi xảy ra khi gửi tin.");
+                }
+            } catch (error) {
+                alert("Không thể kết nối với Telegram.");
+            }
+        }
+
+        function celebrate() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.7 },
+                colors: ['#ffffff', '#00f2fe', '#4facfe'],
+                scalar: 0.7 
+            });
+        }
+
+        // Logic Game Rắn đơn giản
+        const canvas = document.getElementById('snakeGame');
+        const ctx = canvas.getContext('2d');
+        let score = 0, snake = [{x: 10, y: 10}], food = {x: 15, y: 15}, dx = 1, dy = 0, gameActive = false, gameInterval;
+
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            gameActive = true; score = 0; document.getElementById('score').innerText = score;
+            snake = [{x: 10, y: 10}]; dx = 1; dy = 0;
+            if(gameInterval) clearInterval(gameInterval);
+            gameInterval = setInterval(draw, 130);
+        }
+
+        function draw() {
+            if(!gameActive) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ff4757';
+            ctx.fillRect(food.x * 14, food.y * 14, 12, 12);
+            const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+            if (head.x < 0 || head.x >= 20 || head.y < 0 || head.y >= 20 || snake.some(s => s.x === head.x && s.y === head.y)) {
+                gameActive = false; document.getElementById('start-screen').style.display = 'flex';
+                clearInterval(gameInterval); return;
+            }
+            snake.unshift(head);
+            if (head.x === food.x && head.y === food.y) {
+                score++; document.getElementById('score').innerText = score;
+                food = {x: Math.floor(Math.random()*20), y: Math.floor(Math.random()*20)};
+            } else { snake.pop(); }
+            snake.forEach((s, index) => {
+                ctx.fillStyle = index === 0 ? '#00f2fe' : 'rgba(255,255,255,0.4)';
+                ctx.fillRect(s.x * 14, s.y * 14, 12, 12);
+            });
+        }
+
+        window.addEventListener('keydown', e => {
+            if (e.key === 'ArrowUp' && dy === 0) { dx = 0; dy = -1; }
+            if (e.key === 'ArrowDown' && dy === 0) { dx = 0; dy = 1; }
+            if (e.key === 'ArrowLeft' && dx === 0) { dx = -1; dy = 0; }
+            if (e.key === 'ArrowRight' && dx === 0) { dx = 1; dy = 0; }
+        });
+    </script>
+</body>
+</html>
